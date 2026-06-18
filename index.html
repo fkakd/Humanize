@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0B0E14">
+<title>수능 D-day</title>
+<link rel="manifest" href="manifest.json">
+<style>
+  @font-face {
+    font-family: 'Pretendard';
+    src: local('Pretendard');
+  }
+
+  :root{
+    --bg: #0B0E14;
+    --bg-elevated: #11151D;
+    --bg-card: #161B25;
+    --line: #232938;
+    --line-soft: #1A2030;
+    --ink: #EDEFF4;
+    --ink-dim: #8C93A6;
+    --ink-faint: #565D70;
+    --signal: #FF5C39;
+    --signal-dim: #5A2A1E;
+    --good: #4ADE9B;
+    --warn: #F5C26B;
+    --grid: repeating-linear-gradient(90deg, transparent, transparent 39px, var(--line-soft) 39px, var(--line-soft) 40px);
+  }
+
+  *{ margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body{
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, 'Pretendard', 'Apple SD Gothic Neo', sans-serif;
+    height: 100%;
+    overscroll-behavior: none;
+  }
+
+  body{
+    display:flex;
+    flex-direction:column;
+    min-height:100vh;
+    min-height:100dvh;
+  }
+
+  .scanline{
+    position:fixed; inset:0; pointer-events:none; z-index:50;
+    background: linear-gradient(180deg, transparent 0%, rgba(255,92,57,0.025) 50%, transparent 100%);
+    background-size: 100% 4px;
+    opacity:0.4;
+  }
+
+  /* ===== HEADER / DDAY ===== */
+  .dday-strip{
+    position:relative;
+    padding: calc(env(safe-area-inset-top, 0px) + 18px) 20px 16px;
+    background: linear-gradient(180deg, #14182280, transparent);
+    border-bottom: 1px solid var(--line);
+    overflow:hidden;
+  }
+  .dday-strip::before{
+    content:'';
+    position:absolute; top:0; left:0; right:0; height:100%;
+    background: var(--grid);
+    opacity:0.5;
+    pointer-events:none;
+  }
+  .dday-row{ display:flex; align-items:baseline; justify-content:space-between; position:relative; z-index:1;}
+  .dday-label{
+    font-size:11px; letter-spacing:0.18em; color: var(--ink-faint); font-weight:600; text-transform:uppercase;
+  }
+  .dday-num{
+    font-size:56px; font-weight:800; letter-spacing:-0.03em; line-height:1;
+    color: var(--signal);
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 0 24px rgba(255,92,57,0.35);
+  }
+  .dday-num span{ font-size:24px; font-weight:700; margin-left:4px; color:var(--ink-dim); text-shadow:none; }
+  .dday-sub{ font-size:12px; color:var(--ink-faint); margin-top:2px; position:relative; z-index:1; }
+  .dday-bar-track{
+    margin-top:14px; height:3px; background:var(--line); border-radius:2px; overflow:hidden; position:relative; z-index:1;
+  }
+  .dday-bar-fill{
+    height:100%; background: linear-gradient(90deg, var(--good), var(--warn), var(--signal));
+    border-radius:2px; transition: width 0.6s ease;
+  }
+
+  /* ===== NAV TABS ===== */
+  .tabs{
+    display:flex;
+    padding: 0 16px;
+    gap:4px;
+    border-bottom:1px solid var(--line);
+    background: var(--bg);
+    position:sticky; top:0; z-index:10;
+  }
+  .tab{
+    flex:1;
+    text-align:center;
+    padding: 13px 4px 11px;
+    font-size:12.5px;
+    font-weight:600;
+    color: var(--ink-faint);
+    border-bottom: 2px solid transparent;
+    transition: color 0.2s;
+    cursor:pointer;
+    letter-spacing:-0.01em;
+  }
+  .tab.active{ color: var(--ink); border-bottom-color: var(--signal); }
+
+  /* ===== MAIN ===== */
+  main{ flex:1; overflow-y:auto; padding: 18px 16px calc(env(safe-area-inset-bottom,0px) + 90px); }
+  .view{ display:none; }
+  .view.active{ display:block; animation: rise 0.25s ease; }
+  @keyframes rise{ from{ opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+
+  .section-title{
+    font-size:11px; letter-spacing:0.14em; text-transform:uppercase; color:var(--ink-faint);
+    font-weight:700; margin: 22px 0 10px;
+  }
+  .section-title:first-child{ margin-top:0; }
+
+  /* ===== ROUTINE VIEW ===== */
+  .date-pager{
+    display:flex; align-items:center; justify-content:space-between;
+    background:var(--bg-card); border:1px solid var(--line); border-radius:12px;
+    padding:10px 14px; margin-bottom:16px;
+  }
+  .date-pager button{
+    background:none; border:none; color:var(--ink-dim); font-size:18px; padding:4px 10px; cursor:pointer;
+  }
+  .date-pager .date-label{ font-size:14px; font-weight:700; color:var(--ink); }
+  .date-pager .date-sub{ font-size:11px; color:var(--ink-faint); margin-top:1px; }
+
+  .stat-row{ display:flex; gap:10px; margin-bottom:18px; }
+  .stat-box{
+    flex:1; background:var(--bg-card); border:1px solid var(--line); border-radius:12px; padding:13px 14px;
+  }
+  .stat-box .v{ font-size:22px; font-weight:800; font-variant-numeric:tabular-nums; }
+  .stat-box .l{ font-size:10.5px; color:var(--ink-faint); margin-top:3px; letter-spacing:0.02em; }
+  .stat-box.accent .v{ color: var(--signal); }
+
+  .routine-item{
+    display:flex; align-items:center; gap:12px;
+    background:var(--bg-card); border:1px solid var(--line); border-radius:12px;
+    padding:13px 14px; margin-bottom:8px;
+  }
+  .routine-check{
+    width:22px; height:22px; border-radius:7px; border:1.5px solid var(--line);
+    display:flex; align-items:center; justify-content:center; flex-shrink:0;
+    font-size:13px; color:transparent; transition: all 0.15s; cursor:pointer;
+  }
+  .routine-check.done{ background:var(--good); border-color:var(--good); color:#0B0E14; }
+  .routine-text{ flex:1; }
+  .routine-text .name{ font-size:14.5px; font-weight:600; }
+  .routine-text .name.done{ color:var(--ink-faint); text-decoration: line-through; }
+  .routine-text .time{ font-size:11.5px; color:var(--ink-faint); margin-top:2px; }
+  .routine-del{ background:none; border:none; color:var(--ink-faint); font-size:18px; padding:2px 4px; cursor:pointer; }
+
+  .add-row{
+    display:flex; gap:8px; margin-top:12px;
+  }
+  .add-row input{
+    flex:1; background:var(--bg-elevated); border:1px solid var(--line); border-radius:10px;
+    padding:11px 12px; color:var(--ink); font-size:14px; outline:none;
+  }
+  .add-row input::placeholder{ color:var(--ink-faint); }
+  .add-row input.short{ flex: 0 0 76px; text-align:center; }
+  .btn{
+    background: var(--signal); color:#fff; border:none; border-radius:10px;
+    padding: 11px 16px; font-size:14px; font-weight:700; cursor:pointer; white-space:nowrap;
+  }
+  .btn.ghost{ background:var(--bg-elevated); color:var(--ink-dim); border:1px solid var(--line); }
+  .btn.full{ width:100%; margin-top:6px; }
+
+  .empty{
+    text-align:center; padding: 36px 20px; color:var(--ink-faint); font-size:13px; line-height:1.6;
+  }
+
+  /* ===== SUBJECT VIEW ===== */
+  .subject-card{
+    background:var(--bg-card); border:1px solid var(--line); border-radius:14px;
+    padding:16px; margin-bottom:12px; position:relative; overflow:hidden;
+  }
+  .subject-head{ display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:10px; }
+  .subject-name{ font-size:16px; font-weight:800; letter-spacing:-0.01em; }
+  .subject-meta{ font-size:11.5px; color:var(--ink-faint); margin-top:3px; }
+  .subject-pct{ font-size:20px; font-weight:800; font-variant-numeric:tabular-nums; }
+  .subject-track{
+    height:7px; background:var(--line); border-radius:4px; overflow:hidden; margin-top:10px;
+  }
+  .subject-fill{ height:100%; border-radius:4px; transition:width 0.5s ease; }
+  .subject-stage-row{ display:flex; gap:6px; margin-top:11px; flex-wrap:wrap; }
+  .stage-chip{
+    font-size:11px; padding:5px 10px; border-radius:7px; background:var(--bg-elevated);
+    border:1px solid var(--line); color:var(--ink-faint); cursor:pointer; font-weight:600;
+  }
+  .stage-chip.active{ background: var(--ink); color:var(--bg); border-color:var(--ink); }
+
+  .subject-edit-toggle{
+    background:none; border:none; color:var(--ink-faint); font-size:12px; padding:4px; cursor:pointer;
+    text-decoration:underline; text-decoration-color: var(--line);
+  }
+  .subject-edit-panel{ margin-top:12px; padding-top:12px; border-top:1px dashed var(--line); display:none; }
+  .subject-edit-panel.open{ display:block; }
+  .edit-grid{ display:flex; gap:8px; margin-bottom:8px; }
+  .edit-grid input{
+    background:var(--bg-elevated); border:1px solid var(--line); border-radius:8px;
+    padding:9px 10px; color:var(--ink); font-size:13px; outline:none; flex:1;
+  }
+
+  /* ===== SCORES VIEW ===== */
+  .score-subject-select{
+    display:flex; gap:6px; overflow-x:auto; padding-bottom:4px; margin-bottom:16px;
+    -ms-overflow-style:none; scrollbar-width:none;
+  }
+  .score-subject-select::-webkit-scrollbar{ display:none; }
+  .score-pill{
+    flex-shrink:0; font-size:12.5px; font-weight:700; padding:8px 14px; border-radius:20px;
+    background:var(--bg-card); border:1px solid var(--line); color:var(--ink-dim); cursor:pointer;
+  }
+  .score-pill.active{ background:var(--ink); color:var(--bg); border-color:var(--ink); }
+
+  .chart-wrap{
+    background:var(--bg-card); border:1px solid var(--line); border-radius:14px;
+    padding:16px 12px 8px; margin-bottom:16px;
+  }
+  .chart-empty{ text-align:center; padding:50px 20px; color:var(--ink-faint); font-size:13px; }
+
+  .score-list-item{
+    display:flex; align-items:center; gap:12px;
+    background:var(--bg-card); border:1px solid var(--line); border-radius:12px;
+    padding:12px 14px; margin-bottom:8px;
+  }
+  .score-grade-badge{
+    width:38px; height:38px; border-radius:10px; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+    font-size:14px; font-weight:800; font-variant-numeric:tabular-nums;
+  }
+  .score-detail{ flex:1; }
+  .score-detail .label{ font-size:13.5px; font-weight:700; }
+  .score-detail .date{ font-size:11px; color:var(--ink-faint); margin-top:1px; }
+  .score-num{ font-size:17px; font-weight:800; font-variant-numeric:tabular-nums; }
+
+  /* ===== MODAL ===== */
+  .modal-overlay{
+    position:fixed; inset:0; background:rgba(0,0,0,0.55); z-index:100;
+    display:none; align-items:flex-end; backdrop-filter: blur(2px);
+  }
+  .modal-overlay.open{ display:flex; }
+  .modal-sheet{
+    background:var(--bg-elevated); border-radius:18px 18px 0 0; padding:20px 18px;
+    padding-bottom: calc(env(safe-area-inset-bottom,0px) + 20px);
+    width:100%; border-top:1px solid var(--line); animation: slideup 0.25s ease;
+  }
+  @keyframes slideup{ from{transform:translateY(100%);} to{transform:translateY(0);} }
+  .modal-title{ font-size:15px; font-weight:800; margin-bottom:14px; }
+  .modal-field{ margin-bottom:12px; }
+  .modal-field label{ font-size:11.5px; color:var(--ink-faint); font-weight:600; display:block; margin-bottom:6px; }
+  .modal-field input, .modal-field select{
+    width:100%; background:var(--bg-card); border:1px solid var(--line); border-radius:10px;
+    padding:11px 12px; color:var(--ink); font-size:14.5px; outline:none;
+  }
+  .modal-row{ display:flex; gap:8px; }
+  .modal-actions{ display:flex; gap:8px; margin-top:16px; }
+
+  /* ===== BOTTOM NAV (visual only, tabs are at top) ===== */
+  ::-webkit-scrollbar{ width:0; height:0; }
+</style>
+</head>
+<body>
+
+<div class="scanline"></div>
+
+<div class="dday-strip">
+  <div class="dday-row">
+    <div>
+      <div class="dday-label">2027 수능</div>
+      <div class="dday-sub" id="examDateLabel">-</div>
+    </div>
+    <div class="dday-num" id="ddayNum">D-<span>00</span></div>
+  </div>
+  <div class="dday-bar-track"><div class="dday-bar-fill" id="ddayBar" style="width:0%"></div></div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" data-view="routine">루틴</div>
+  <div class="tab" data-view="subjects">진도</div>
+  <div class="tab" data-view="scores">성적</div>
+  <div class="tab" data-view="settings">설정</div>
+</div>
+
+<main>
+
+  <!-- ROUTINE VIEW -->
+  <section class="view active" id="view-routine">
+    <div class="date-pager">
+      <button onclick="changeRoutineDay(-1)">‹</button>
+      <div style="text-align:center;">
+        <div class="date-label" id="routineDateLabel">오늘</div>
+        <div class="date-sub" id="routineDateSub"></div>
+      </div>
+      <button onclick="changeRoutineDay(1)">›</button>
+    </div>
+
+    <div class="stat-row">
+      <div class="stat-box accent">
+        <div class="v" id="todayMinutes">0분</div>
+        <div class="l">오늘 누적 공부시간</div>
+      </div>
+      <div class="stat-box">
+        <div class="v" id="todayDoneCount">0/0</div>
+        <div class="l">루틴 완료</div>
+      </div>
+    </div>
+
+    <div class="section-title">오늘의 루틴</div>
+    <div id="routineList"></div>
+
+    <div class="add-row">
+      <input type="text" id="routineNameInput" placeholder="루틴 이름 (예: 미적 기출 1회독)">
+      <input type="number" id="routineMinInput" class="short" placeholder="분">
+    </div>
+    <button class="btn full" onclick="addRoutine()">+ 루틴 추가</button>
+  </section>
+
+  <!-- SUBJECTS VIEW -->
+  <section class="view" id="view-subjects">
+    <div class="section-title">과목별 진도</div>
+    <div id="subjectList"></div>
+  </section>
+
+  <!-- SCORES VIEW -->
+  <section class="view" id="view-scores">
+    <div class="score-subject-select" id="scoreSubjectSelect"></div>
+    <div class="chart-wrap">
+      <canvas id="scoreChart" height="180"></canvas>
+    </div>
+    <div class="section-title">기록</div>
+    <div id="scoreList"></div>
+    <button class="btn full" onclick="openScoreModal()">+ 성적 기록 추가</button>
+  </section>
+
+  <!-- SETTINGS VIEW -->
+  <section class="view" id="view-settings">
+    <div class="section-title">수능 날짜</div>
+    <div class="modal-field">
+      <input type="date" id="examDateInput">
+    </div>
+    <button class="btn full" onclick="saveExamDate()">저장</button>
+
+    <div class="section-title">데이터</div>
+    <button class="btn ghost full" onclick="exportData()">데이터 내보내기 (백업)</button>
+    <button class="btn ghost full" onclick="document.getElementById('importFile').click()">데이터 가져오기</button>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+    <div style="height:10px"></div>
+    <button class="btn ghost full" style="color:var(--signal); border-color:var(--signal-dim);" onclick="resetAllData()">전체 초기화</button>
+  </section>
+
+</main>
+
+<!-- SCORE MODAL -->
+<div class="modal-overlay" id="scoreModal">
+  <div class="modal-sheet">
+    <div class="modal-title">성적 기록 추가</div>
+    <div class="modal-field">
+      <label>과목</label>
+      <select id="scoreModalSubject"></select>
+    </div>
+    <div class="modal-row">
+      <div class="modal-field" style="flex:1">
+        <label>구분</label>
+        <select id="scoreModalType">
+          <option value="모의고사">모의고사</option>
+          <option value="내신">내신</option>
+        </select>
+      </div>
+      <div class="modal-field" style="flex:1">
+        <label>날짜</label>
+        <input type="date" id="scoreModalDate">
+      </div>
+    </div>
+    <div class="modal-row">
+      <div class="modal-field" style="flex:1">
+        <label>표준점수/원점수</label>
+        <input type="number" id="scoreModalScore" placeholder="예: 92">
+      </div>
+      <div class="modal-field" style="flex:1">
+        <label>등급</label>
+        <input type="number" id="scoreModalGrade" placeholder="예: 2" min="1" max="9">
+      </div>
+    </div>
+    <div class="modal-field">
+      <label>메모 (선택)</label>
+      <input type="text" id="scoreModalMemo" placeholder="예: 9월 모의평가">
+    </div>
+    <div class="modal-actions">
+      <button class="btn ghost" style="flex:1" onclick="closeScoreModal()">취소</button>
+      <button class="btn" style="flex:1" onclick="saveScore()">저장</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
